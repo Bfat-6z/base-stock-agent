@@ -1,0 +1,31 @@
+name: CI & Live Snapshot
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+      - name: Refresh live Base Chainlink NAV audit snapshot
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          node ./bin/base-stock-agent.mjs report --out ./sample-output/base-stocks-audit.md --registry-out ./docs/stocks-registry.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sample-output/base-stocks-audit.md docs/stocks-registry.json
+          git diff --cached --quiet || git commit -m "chore: refresh live Base Chainlink NAV snapshot"
+          git push

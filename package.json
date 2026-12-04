@@ -1,0 +1,27 @@
+{
+  "name": "base-stock-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency Agentic Stock Finance SDK, CLI guardrail, HTTP API & MCP server for Coinbase Tokenized Stocks on Base (Chain 8453).",
+  "bin": {
+    "base-stock-agent": "./bin/base-stock-agent.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "scan": "node ./bin/base-stock-agent.mjs scan",
+    "serve": "node ./bin/base-stock-agent.mjs serve"
+  },
+  "keywords": [
+    "base",
+    "coinbase",
+    "tokenized-stocks",
+    "chainlink",
+    "mcp",
+    "agentic-finance",
+    "defi"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

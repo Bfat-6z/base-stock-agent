@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BaseStock Guard · Live Chainlink NAV &amp; B20 Safety Verifier</title>
+  <style>
+    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    body { margin: 0; padding: 24px; background: #070b14; color: #e2e8f0; max-width: 1200px; margin-inline: auto; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; line-height: 1.5; }
+    .badge { display: inline-block; background: #0c4a6e; color: #7dd3fc; padding: 2px 8px; border-radius: 999px; font-size: 11px; margin-right: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; }
+    .k { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .v { font-size: 18px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    input, button { background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 9px 12px; border-radius: 6px; font-family: inherit; font-size: 13px; }
+    input { flex: 1; min-width: 240px; }
+    button { background: #0284c7; border-color: #0284c7; cursor: pointer; font-weight: 600; }
+    button.sec { background: #1e293b; border-color: #334155; }
+    pre { background: #0f172a; border: 1px solid #1e293b; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
+    th { color: #94a3b8; font-weight: 600; background: #111827; }
+    .pass { color: #34d399; font-weight: 700; } .warn { color: #fbbf24; } .bad { color: #f87171; font-weight: 700; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div>
+    <span class="badge">Base Chain 8453</span>
+    <span class="badge">Zero API Keys</span>
+    <span class="badge">Live Chainlink RPC</span>
+  </div>
+  <h1>BaseStock Guard · Agentic Stock Finance Verifier</h1>
+  <div class="sub">
+    Pre-trade Chainlink NAV oracle verifier &amp; B20 corporate-action multiplier guardrail for Coinbase Tokenized Stocks on Base.
+    Reads live on-chain <code>latestRoundData()</code> directly from <code>https://base-rpc.publicnode.com</code> in your browser.
+    · <a href="https://github.com/Bfat-6z/base-stock-agent" target="_blank" rel="noreferrer">GitHub Repo &amp; MCP Docs</a>
+  </div>
+  <div class="grid" id="stats"></div>
+  <div class="bar">
+    <input id="sym" placeholder="Ticker (NVDAc, SNDKc, TSLAc) OR 0x Wallet Address for B20 holdings..." value="SNDKc" />
+    <button id="checkBtn">Run Pre-Trade Guardrail</button>
+    <button id="walletBtn" class="sec">Check 0x Wallet Exposure</button>
+    <button id="refreshBtn" class="sec">Refresh Live Chainlink RPC</button>
+  </div>
+  <pre id="out">Loading snapshot + live Base Chainlink RPC feeds...</pre>
+  <table>
+    <thead>
+      <tr>
+        <th>Ticker</th><th>Issuer</th><th>Token Supply</th><th>Multiplier</th><th>Share Equiv</th><th>Live Chainlink NAV</th><th>Age</th><th>Implied Value</th><th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    const BASE_RPC = "https://base-rpc.publicnode.com";
+    let currentStocks = [];
+
+    function decodeUint256(hex, wordIdx = 0) {
+      if (!hex || !hex.startsWith("0x")) return null;
+      const clean = hex.slice(2);
+      const start = wordIdx * 64;
+      if (clean.length < start + 64) return null;
+      return BigInt("0x" + clean.slice(start, start + 64));
+    }
+
+    function decodeInt256(hex, wordIdx = 0) {
+      const u = decodeUint256(hex, wordIdx);
+      return u === null ? null : BigInt.asIntN(256, u);
+    }
+
+    async function refreshLive() {
+      const outEl = document.getElementById("out");
+      try {
+        const reg = await fetch("./stocks-registry.json", { cache: "no-store" }).then(r => r.json());
+        const priced = (reg.stocks || []).filter(s => s.navFeedAddress);
+        const batch = priced.map((s, i) => ({
+          jsonrpc: "2.0",
+          id: i + 1,
+          method: "eth_call",
+          params: [{ to: s.navFeedAddress, data: "0xfeaf968c" }, "latest"]
+        }));
+        const rpcRes = await fetch(BASE_RPC, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(batch)
+        }).then(r => r.json());
+        const byId = new Map((Array.isArray(rpcRes) ? rpcRes : []).map(x => [x.id, x.result]));
+        const nowMs = Date.now();
+        let liveTotalUsd = 0;
+
+        currentStocks = (reg.stocks || []).map(s => ({ ...s }));
+        priced.forEach((p, idx) => {
+          const hex = byId.get(idx + 1);
+          const ans = decodeInt256(hex, 1);
+          const updated = decodeUint256(hex, 3);
+          const target = currentStocks.find(x => x.contractAddress === p.contractAddress);
+          if (target && ans && ans > 0n) {
+            target.navPriceUsd = Number((Number(ans) / 1e8).toFixed(4));
+            if (updated) {
+              target.navUpdatedAt = new Date(Number(updated) * 1000).toISOString();
+              target.navAgeHours = Math.max(0, Number(((nowMs - Number(updated) * 1000) / 3600000).toFixed(2)));
+              target.agentVerdict = target.pausedFeatures?.length ? "PAUSED" : (target.navAgeHours > 72 ? "STALE_ORACLE" : "TRADE_READY");
+            }
+            target.impliedTvlUsd = Number((target.totalSupply * target.navPriceUsd).toFixed(2));
+          }
+        });
+        for (const s of currentStocks) liveTotalUsd += (s.impliedTvlUsd || 0);
+
+        document.getElementById("stats").innerHTML = [
+          ["Live Stocks (Registry)", reg.summary?.positiveSupplyCount ?? currentStocks.length],
+          ["Live Chainlink Feeds", priced.length],
+          ["Multiplier Adjusted", reg.summary?.multiplierAdjustedCount ?? 0],
+          ["Live Onchain NAV Cap", "$" + Math.round(liveTotalUsd).toLocaleString()]
+        ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+        document.getElementById("rows").innerHTML = currentStocks.slice(0, 60).map(r => {
+          const cls = r.agentVerdict === "TRADE_READY" ? "pass" : (r.agentVerdict === "NO_ORACLE_FEED" ? "warn" : "bad");
+          return `<tr><td><b>${r.symbol}</b></td><td>${r.name}</td><td>${Number(r.totalSupply).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td><td>${Number(r.multiplier).toFixed(4)}x</td><td>${Number(r.underlyingSharesEquivalent).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td><td>${r.navPriceUsd !== null ? "$" + r.navPriceUsd : "—"}</td><td>${r.navAgeHours !== null ? r.navAgeHours + "h" : "—"}</td><td>${r.impliedTvlUsd !== null ? "$" + Number(r.impliedTvlUsd).toLocaleString() : "—"}</td><td class="${cls}">${r.agentVerdict}</td></tr>`;
+        }).join("");
+
+        runGuard();
+      } catch (err) {
+        outEl.textContent = "Error querying Base RPC: " + err.message;
+      }
+    }
+
+    function runGuard() {
+      const q = document.getElementById("sym").value.trim().toLowerCase();
+      const s = currentStocks.find(x => x.symbol.toLowerCase() === q || x.contractAddress.toLowerCase() === q);
+      if (!s) {
+        document.getElementById("out").textContent = JSON.stringify({ allowed: false, verdict: "NOT_FOUND", query: q }, null, 2);
+        return;
+      }
+      const reasons = [];
+      if (s.pausedFeatures?.length) reasons.push("Paused features: " + s.pausedFeatures.join(", "));
+      if (s.navPriceUsd === null) reasons.push("No live Chainlink NAV feed configured");
+      if (s.navAgeHours !== null && s.navAgeHours > 72) reasons.push("NAV stale (" + s.navAgeHours + "h > 72h)");
+      if (s.multiplierAdjusted) reasons.push(`Corporate action multiplier=${s.multiplier}x active (1 raw token = ${s.multiplier} share equivalents)`);
+      const allowed = s.agentVerdict === "TRADE_READY";
+      document.getElementById("out").textContent = JSON.stringify({
+        allowed,
+        symbol: s.symbol,
+        contractAddress: s.contractAddress,
+        verdict: allowed ? "PASS" : s.agentVerdict,
+        liveChainlinkNavUsd: s.navPriceUsd,
+        navAgeHours: s.navAgeHours,
+        effectiveSharesPerToken: s.multiplier,
+        reasons
+      }, null, 2);
+    }
+
+    async function checkWallet() {
+      const wallet = document.getElementById("sym").value.trim();
+      const outEl = document.getElementById("out");
+      if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
+        outEl.textContent = "Enter a valid 0x EVM address to batch-check all 236 Base tokenized stock balances via Base RPC.";
+        return;
+      }
+      outEl.textContent = "Querying balanceOf() across Base contracts for " + wallet + "...";
+      const dataHex = "0x70a08231" + wallet.slice(2).toLowerCase().padStart(64, "0");
+      const targets = currentStocks;
+      const holdings = [];
+      for (let off = 0; off < targets.length; off += 100) {
+        const chunk = targets.slice(off, off + 100);
+        const calls = chunk.map((s, idx) => ({
+          jsonrpc: "2.0", id: off + idx + 1, method: "eth_call", params: [{ to: s.contractAddress, data: dataHex }, "latest"]
+        }));
+        const res = await fetch(BASE_RPC, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(calls)
+        }).then(r => r.json());
+        const byId = new Map((Array.isArray(res) ? res : []).map(x => [x.id, x.result]));
+        for (let i = 0; i < chunk.length; i++) {
+          const raw = decodeUint256(byId.get(off + i + 1), 0);
+          if (raw && raw > 0n) {
+            const s = chunk[i];
+            const bal = Number(raw) / (10 ** (s.decimals || 8));
+            holdings.push({
+              symbol: s.symbol,
+              rawBalance: bal,
+              multiplier: s.multiplier,
+              shareEquivalent: Number((bal * s.multiplier).toFixed(6)),
+              navPriceUsd: s.navPriceUsd
+            });
+          }
+        }
+      }
+      outEl.textContent = JSON.stringify({ wallet, chainId: "8453", checkedContracts: targets.length, holdings }, null, 2);
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", runGuard);
+    document.getElementById("walletBtn").addEventListener("click", checkWallet);
+    document.getElementById("refreshBtn").addEventListener("click", refreshLive);
+    refreshLive();
+  </script>
+</body>
+</html>

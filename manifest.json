@@ -1,0 +1,10 @@
+{
+  "name": "BaseStock Guard (Agentic Stock Finance)",
+  "slug": "base-stock-agent",
+  "version": "1.0.0",
+  "priceUsd": 0,
+  "distributionChannel": "Base Stocks Maxxing Season ($100k+ USDC) / GitHub Open Source / MCP",
+  "status": "packaged-local",
+  "testsVerified": true,
+  "description": "Zero-key pre-trade Chainlink NAV verifier, corporate-action multiplier engine, and MCP server for Coinbase Tokenized Stocks on Base (chain 8453)."
+}
