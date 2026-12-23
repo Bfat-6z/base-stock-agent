@@ -1,24 +1,24 @@
 # BaseStock Guard — Live Tokenized Stocks Audit Report
 
-- **Generated:** `2026-12-22T22:36:40.456Z`
+- **Generated:** `2026-12-23T03:55:14.318Z`
 - **Chain:** Base (`8453`)
 - **Positive-Supply Stocks Scanned:** 247
 - **Configured Chainlink NAV Feeds:** 14 (`13` live on-chain)
 - **Multiplier-Adjusted Tokens:** 31
-- **Total Implied Onchain NAV Value:** $58,077,069.07
+- **Total Implied Onchain NAV Value:** $57,643,755.64
 
 | Ticker | Name | Supply | Multiplier | Share Equiv | Chainlink NAV | Age (h) | Implied Value | Verdict |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| **NVDAc** | NVIDIA Corporation | 116282.55 | 1.0005x | 116345.10 | $136.14 | 0.44 | $15,830,496.12 | `TRADE_READY` |
-| **GOOGLc** | Alphabet Inc. | 45718.53 | 1.0008x | 45757.27 | $291.45 | 0.76 | $13,324,518.38 | `TRADE_READY` |
-| **METAc** | Meta Platforms Inc. | 10960.90 | 1.0007x | 10968.71 | $733.52 | 7.08 | $8,040,021.4 | `TRADE_READY` |
-| **SPCXc** | Space Exploration Technologies Corp. | 33340.12 | 1.0000x | 33340.12 | $151.43 | 0.42 | $5,048,527.97 | `TRADE_READY` |
-| **AAPLc** | Apple Inc. | 7772.80 | 1.0005x | 7776.69 | $342.28 | 6.57 | $2,660,486.09 | `TRADE_READY` |
-| **TSLAc** | Tesla Inc. | 6578.00 | 1.0000x | 6578.00 | $391.27 | 4.09 | $2,573,777.87 | `TRADE_READY` |
-| **AMZNc** | Amazon.com Inc. | 8872.50 | 1.0000x | 8872.50 | $272.89 | 0.92 | $2,421,261.69 | `TRADE_READY` |
-| **ANTc** | Anthropic, PBC | 16195.65 | 1.0000x | 16195.65 | $139.42 | 0.48 | $2,257,996.87 | `TRADE_READY` |
-| **MSTRc** | Strategy Inc. | 32199.98 | 1.0000x | 32199.98 | $64.17 | 0.06 | $2,066,433.59 | `TRADE_READY` |
-| **SNDKc** | Sandisk Corporation | 2971.66 | 8.0000x | 23773.31 | $694.56 | 0.73 | $2,063,999.22 | `TRADE_READY` |
-| **MSFTc** | Microsoft Corporation | 2709.86 | 1.0014x | 2713.63 | $457.68 | 6.19 | $1,240,235.98 | `TRADE_READY` |
-| **CRCLc** | Circle Internet Group Inc. | 7382.82 | 1.0000x | 7382.82 | $48.44 | 0.1 | $357,587.09 | `TRADE_READY` |
-| **INTCc** | Intel Corporation | 3370.43 | 1.0000x | 3370.43 | $56.88 | 1.68 | $191,726.8 | `TRADE_READY` |
+| **NVDAc** | NVIDIA Corporation | 117156.08 | 1.0005x | 117219.10 | $133.39 | 1.53 | $15,627,240.59 | `TRADE_READY` |
+| **GOOGLc** | Alphabet Inc. | 45819.44 | 1.0008x | 45858.27 | $289.97 | 1.51 | $13,286,336.15 | `TRADE_READY` |
+| **METAc** | Meta Platforms Inc. | 10960.90 | 1.0007x | 10968.71 | $733.52 | 12.39 | $8,040,021.4 | `TRADE_READY` |
+| **SPCXc** | Space Exploration Technologies Corp. | 33502.12 | 1.0000x | 33502.12 | $150.57 | 1.51 | $5,044,268.85 | `TRADE_READY` |
+| **AAPLc** | Apple Inc. | 7772.80 | 1.0005x | 7776.69 | $340.56 | 1.73 | $2,647,138.02 | `TRADE_READY` |
+| **TSLAc** | Tesla Inc. | 6578.00 | 1.0000x | 6578.00 | $391.20 | 2.3 | $2,573,309.44 | `TRADE_READY` |
+| **AMZNc** | Amazon.com Inc. | 8646.50 | 1.0000x | 8646.50 | $272.89 | 6.23 | $2,359,587.42 | `TRADE_READY` |
+| **ANTc** | Anthropic, PBC | 16155.65 | 1.0000x | 16155.65 | $137.90 | 0.12 | $2,227,791.27 | `TRADE_READY` |
+| **SNDKc** | Sandisk Corporation | 3013.16 | 8.0000x | 24105.31 | $683.97 | 1.57 | $2,060,911.25 | `TRADE_READY` |
+| **MSTRc** | Strategy Inc. | 32662.98 | 1.0000x | 32662.98 | $61.72 | 0.47 | $2,016,007.92 | `TRADE_READY` |
+| **MSFTc** | Microsoft Corporation | 2709.86 | 1.0014x | 2713.63 | $457.68 | 11.5 | $1,240,235.98 | `TRADE_READY` |
+| **CRCLc** | Circle Internet Group Inc. | 7188.12 | 1.0000x | 7188.12 | $46.49 | 0.42 | $334,173.29 | `TRADE_READY` |
+| **INTCc** | Intel Corporation | 3331.43 | 1.0000x | 3331.43 | $56.05 | 1.14 | $186,734.06 | `TRADE_READY` |
